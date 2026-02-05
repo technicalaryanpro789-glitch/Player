@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Heart Toss Game</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Prevents scrolling */
+            background-color: #fce4ec;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: sans-serif;
+        }
+
+        #game-container {
+            width: 90vw;
+            height: 80vh;
+            border: 4px solid #f06292;
+            background-color: white;
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        #heart {
+            width: 60px;
+            height: 60px;
+            position: absolute;
+            cursor: grab;
+            user-select: none;
+            touch-action: none; /* Prevents mobile gestures from interfering */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 50px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        #heart:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+        }
+
+        .instruction {
+            position: absolute;
+            top: 10px;
+            width: 100%;
+            text-align: center;
+            color: #f06292;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div class="instruction">Juhi playing with Aryans heart</div>
+    <div id="heart">💗</div>
+</div>
+
+<script>
+    const heart = document.getElementById('heart');
+    const container = document.getElementById('game-container');
+
+    let x = 100, y = 100;       // Position
+    let vx = 0, vy = 0;         // Velocity
+    let isDragging = false;
+    let lastMouseX, lastMouseY;
+
+    const friction = 0.98;      // Slows down over time
+    const bounce = 0.7;         // Energy kept after hitting a wall
+
+    function update() {
+        if (!isDragging) {
+            // Apply physics
+            x += vx;
+            y += vy;
+            vx *= friction;
+            vy *= friction;
+
+            // Boundary Checks (Walls)
+            const rect = container.getBoundingClientRect();
+            const heartRect = heart.getBoundingClientRect();
+
+            if (x <= 0) {
+                x = 0;
+                vx *= -bounce;
+            } else if (x >= rect.width - heartRect.width) {
+                x = rect.width - heartRect.width;
+                vx *= -bounce;
+            }
+
+            if (y <= 0) {
+                y = 0;
+                vy *= -bounce;
+            } else if (y >= rect.height - heartRect.height) {
+                y = rect.height - heartRect.height;
+                vy *= -bounce;
+            }
+
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+        }
+        requestAnimationFrame(update);
+    }
+
+    // Start Interaction
+    function onStart(e) {
+        isDragging = true;
+        vx = 0;
+        vy = 0;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        lastMouseX = clientX;
+        lastMouseY = clientY;
+    }
+
+    // Move Heart
+    function onMove(e) {
+        if (!isDragging) return;
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        // Calculate velocity based on movement speed
+        vx = clientX - lastMouseX;
+        vy = clientY - lastMouseY;
+
+        x += vx;
+        y += vy;
+
+        lastMouseX = clientX;
+        lastMouseY = clientY;
+
+        heart.style.left = x + 'px';
+        heart.style.top = y + 'px';
+    }
+
+    // End Interaction (Throw)
+    function onEnd() {
+        isDragging = false;
+    }
+
+    // Desktop Events
+    heart.addEventListener('mousedown', onStart);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onEnd);
+
+    // Mobile Events
+    heart.addEventListener('touchstart', onStart);
+    window.addEventListener('touchmove', onMove);
+    window.addEventListener('touchend', onEnd);
+
+    // Kick off the loop
+    update();
+</script>
+
+</body>
+</html>
